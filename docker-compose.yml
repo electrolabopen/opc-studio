@@ -1,0 +1,32 @@
+# Development and demo stack.
+#
+#   docker compose up --build
+#   open http://127.0.0.1:8080: the OPC UA server starts with the demo address space
+#   on opc.tcp://127.0.0.1:4840 (from other machines: the host's address).
+#
+# The workspace (address space, server settings, client profiles and subscriptions)
+# is saved after every change in the "opc-studio-data" volume and restored on restart.
+# To start again from the demo, delete the volume: docker compose down -v
+#
+# The web UI is published on 127.0.0.1 only. To reach it from other machines (e.g. a
+# gateway on the plant network), change the binding AND set OPC_STUDIO_TOKEN. The OPC
+# UA port is published on every interface, since that is what OPC UA clients use;
+# restrict it the same way if they all run on this machine.
+
+services:
+  opc-studio:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
+    image: opc-studio:dev
+    ports:
+      - "127.0.0.1:8080:8080"
+      - "4840:4840"
+    environment:
+      OPC_STUDIO_TOKEN: ${OPC_STUDIO_TOKEN:-}
+    volumes:
+      - opc-studio-data:/data
+    restart: unless-stopped
+
+volumes:
+  opc-studio-data:

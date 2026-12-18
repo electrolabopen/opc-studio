@@ -1,0 +1,98 @@
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[project]
+name = "opc-studio"
+# From src/opc_studio/__init__.py; release.yml checks the tag matches it.
+dynamic = ["version"]
+description = "Open-source OPC UA server and client in one tool, operated from the browser."
+readme = "README.md"
+license = "MIT"
+# A copy of the repository's LICENSE: hatchling only packs files inside backend/.
+license-files = ["LICENSE"]
+requires-python = ">=3.10"
+authors = [{ name = "opc-studio contributors" }]
+keywords = ["opc-ua", "opcua", "asyncua", "scada", "plc", "industrial", "iot", "gateway"]
+classifiers = [
+    "Development Status :: 2 - Pre-Alpha",
+    "Environment :: Web Environment",
+    "Framework :: FastAPI",
+    "Intended Audience :: Manufacturing",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: System :: Hardware",
+    "Topic :: System :: Monitoring",
+]
+dependencies = [
+    "asyncua>=2.1,<3",
+    "fastapi>=0.115",
+    "uvicorn[standard]>=0.30",
+    "pydantic>=2.7",
+    "pydantic-settings>=2.3",
+]
+
+[project.urls]
+Homepage = "https://github.com/electrolabopen/opc-studio"
+Repository = "https://github.com/electrolabopen/opc-studio.git"
+Issues = "https://github.com/electrolabopen/opc-studio/issues"
+Changelog = "https://github.com/electrolabopen/opc-studio/blob/main/CHANGELOG.md"
+Container = "https://github.com/electrolabopen/opc-studio/pkgs/container/opc-studio"
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8",
+    "pytest-asyncio>=0.24",
+    "httpx>=0.27",
+    "ruff>=0.6",
+    "mypy>=1.11",
+]
+
+[project.scripts]
+opc-studio = "opc_studio.main:run"
+
+[tool.hatch.version]
+path = "src/opc_studio/__init__.py"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/opc_studio"]
+# The compiled frontend is copied into src/opc_studio/static by the build
+# (`npm run build` in frontend/). It is git-ignored, hence "artifacts".
+artifacts = ["src/opc_studio/static/**"]
+
+[tool.hatch.build.targets.sdist]
+include = ["src", "tests", "README.md", "LICENSE", "pyproject.toml"]
+# The sdist carries the compiled UI too, so a wheel built from it has one.
+artifacts = ["src/opc_studio/static/**"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+testpaths = ["tests"]
+# Dump every thread's stack if a test hangs, instead of waiting silently.
+faulthandler_timeout = 90
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "UP", "B", "SIM", "ASYNC", "RUF"]
+
+[tool.mypy]
+python_version = "3.10"
+strict = true
+plugins = ["pydantic.mypy"]
+mypy_path = "src"
+packages = ["opc_studio"]
+
+# asyncua.ua re-exports its types with star imports, which strict mode does not
+# accept as explicit re-exports.
+[[tool.mypy.overrides]]
+module = ["asyncua", "asyncua.*"]
+implicit_reexport = true

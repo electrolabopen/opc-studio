@@ -1,0 +1,112 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  backend:
+    name: backend (py${{ matrix.python }}, ${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest]
+        python: ["3.10", "3.13"]
+        include:
+          - os: windows-latest
+            python: "3.12"
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+          cache: pip
+          cache-dependency-path: backend/pyproject.toml
+      - run: pip install -e ".[dev]"
+      - run: ruff check .
+      - run: ruff format --check .
+      - run: mypy
+      # Unit tests, then the real OPC UA server against opc-studio's own client and a
+      # plain asyncua client, then the REST API and WebSocket.
+      - run: pytest -q
+
+  frontend:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+      - run: npm run lint
+      - run: npm test
+      - run: npm run build
+
+  docker:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    needs: [backend, frontend]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Start docker compose stack
+        run: docker compose up -d --build --wait --wait-timeout 120
+      - name: "Smoke test: server, built-in client, subscription and write"
+        run: python3 docker/smoke_test.py
+      - name: "Smoke test: OPC UA and web ports on the host"
+        run: |
+          curl -fsS http://127.0.0.1:8080/ | grep -q "<title>opc-studio</title>"
+          nc -z 127.0.0.1 4840
+      - name: "Smoke test: the workspace survives killing the container"
+        run: |
+          python3 docker/smoke_test.py persist-write
+          docker compose kill opc-studio
+          docker compose up -d --wait --wait-timeout 60
+          python3 docker/smoke_test.py persist-check
+      - name: Stop stack (the app must exit on SIGTERM, not be killed)
+        run: |
+          docker compose stop --timeout 10
+          test "$(docker compose ps -a --format '{{.ExitCode}}' opc-studio)" = 0
+      - if: failure()
+        run: docker compose logs
+      - if: always()
+        run: docker compose down --volumes
+
+  # sdist and wheel with the UI inside; the wheel installed and run on Linux, Windows
+  # and macOS (what release.yml publishes to PyPI).
+  package:
+    needs: [backend, frontend]
+    uses: ./.github/workflows/package.yml
+
+  # The image for linux/amd64 and linux/arm64 (Raspberry Pi 4), each built and started
+  # on its own architecture. Pushes to main that pass every job above become
+  # ghcr.io/...:edge (and :sha-<commit>); versioned tags and :latest come from release.yml.
+  image:
+    needs: [backend, frontend, docker]
+    permissions:
+      contents: read
+      packages: write
+    uses: ./.github/workflows/image.yml
+    with:
+      publish: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
+      tags: |
+        type=edge,branch=main
+        type=sha,prefix=sha-

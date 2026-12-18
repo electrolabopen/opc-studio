@@ -1,0 +1,112 @@
+/* PYCMATECH tokens (pycmatech.com). Light theme by default; dark for control rooms. */
+:root {
+  --navy: #071a3f;
+  --blue: #0053ff;
+  --teal: #00e8c6;
+  --ink: #2d3748;
+  --ink-soft: #333333;
+  /* Secondary text: 6.4:1 on --surface-2, so it passes WCAG AA everywhere. */
+  --ink-muted: #4a5568;
+  --surface: #ffffff;
+  --surface-2: #eaeef5;
+  --line: #d5dce8;
+  --ok: #1f9d55;
+  --warn: #ffb020;
+  --bad: #ff5a5f;
+
+  --heading: var(--navy);
+  --bg: #f5f7fb;
+  --hover: #f0f3f9;
+  --selected: #dbe6ff;
+  --selected-ink: #002a8a;
+  --focus: var(--blue);
+  --chip-ok-bg: #e2f3e9;
+  --chip-ok-ink: #12663a;
+  --chip-warn-bg: #fff1d4;
+  --chip-warn-ink: #714a00;
+  --chip-bad-bg: #ffe9ea;
+  --chip-bad-ink: #a8202a;
+  --flash: rgba(0, 232, 198, 0.45);
+  --grid: #e3e8f0;
+
+  --font: 'Urbanist', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --mono: 'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, monospace;
+  --radius: 4px;
+  --radius-sm: 2px;
+  --row: 28px;
+  --control: 28px;
+
+  color-scheme: light;
+  font-family: var(--font);
+  font-size: 13px;
+  line-height: 1.4;
+  color: var(--ink);
+  background: var(--bg);
+  -webkit-font-smoothing: antialiased;
+}
+
+:root[data-theme='dark'] {
+  --heading: #e8edf6;
+  --ink: #d6dce6;
+  --ink-soft: #c3cbd8;
+  --ink-muted: #9ba7b9;
+  --surface: #10141b;
+  --surface-2: #171c26;
+  --line: #273142;
+  --bg: #090b10;
+  --hover: #1b2230;
+  --selected: #12295e;
+  --selected-ink: #dbe6ff;
+  --focus: #4d86ff;
+  --chip-ok-bg: rgba(31, 157, 85, 0.2);
+  --chip-ok-ink: #6fdc9d;
+  --chip-warn-bg: rgba(255, 176, 32, 0.18);
+  --chip-warn-ink: #ffcb6b;
+  --chip-bad-bg: rgba(255, 90, 95, 0.18);
+  --chip-bad-ink: #ff9a9d;
+  --flash: rgba(0, 232, 198, 0.35);
+  --grid: #1f2735;
+  color-scheme: dark;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  overflow: hidden;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: -2px;
+}
+
+.mono {
+  font-family: var(--mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 12px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation: none !important;
+  }
+}
