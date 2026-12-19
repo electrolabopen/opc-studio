@@ -16,6 +16,10 @@ from opc_studio.models.server import ServerConfig
 from opc_studio.models.workspace import ServerSection, Workspace
 from opc_studio.studio import Studio
 
+# A client writing a read-only variable gets BadNotWritable (asyncua >= 2.2, as Part 4
+# says for an AccessLevel without CurrentWrite) or BadUserAccessDenied (asyncua 2.1).
+DENIED = frozenset({"BadNotWritable", "BadUserAccessDenied"})
+
 
 def free_port() -> int:
     with socket.socket() as s:

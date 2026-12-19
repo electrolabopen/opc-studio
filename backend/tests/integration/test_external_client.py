@@ -9,10 +9,11 @@ from typing import Any
 import pytest
 from asyncua import Client, ua
 
+from opc_studio.datatypes import status_name as studio_status_name
 from opc_studio.models.server import ServerConfig
 from opc_studio.studio import Studio
 
-from .conftest import eventually, node_by_name
+from .conftest import DENIED, eventually, node_by_name
 
 
 async def test_types_values_and_metadata(studio: Studio) -> None:
@@ -60,8 +61,9 @@ async def test_access_levels(studio: Studio) -> None:
         temp = client.get_node("ns=2;s=Planta.Bomba01.Temperatura")
         with pytest.raises(ua.UaStatusCodeError) as info:
             await temp.write_value(ua.DataValue(ua.Variant(1.0, ua.VariantType.Float)))
-        assert info.value.code == ua.StatusCodes.BadUserAccessDenied
-        await eventually(lambda: studio.writes[-1].status["name"] == "BadUserAccessDenied")
+        denied = studio_status_name(info.value.code)
+        assert denied in DENIED
+        await eventually(lambda: studio.writes[-1].status["name"] == denied)
 
 
 async def test_subscription_to_simulated_value(studio: Studio) -> None:

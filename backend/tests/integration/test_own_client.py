@@ -10,7 +10,7 @@ from opc_studio.models.client import ConnectionProfile, MonitoredItemConfig
 from opc_studio.models.server import ServerConfig
 from opc_studio.studio import Studio, StudioError
 
-from .conftest import eventually, free_port, node_by_name, workspace
+from .conftest import DENIED, eventually, free_port, node_by_name, workspace
 
 
 async def connect_local(studio: Studio) -> str:
@@ -91,8 +91,8 @@ async def test_writes_are_validated_and_logged(studio: Studio) -> None:
     assert studio.writes[-1].status["name"] == "Good"
 
     denied = await conn.write("ns=2;s=Planta.Bomba01.Temperatura", 1)
-    assert denied["name"] == "BadUserAccessDenied"
-    assert studio.writes[-1].status["name"] == "BadUserAccessDenied"
+    assert denied["name"] in DENIED
+    assert studio.writes[-1].status["name"] == denied["name"]
 
     # The value is checked against the DataType before anything is sent.
     with pytest.raises(Exception, match="not a number"):
