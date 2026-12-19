@@ -30,7 +30,7 @@ The client connected to the local server: browse, attributes, monitored items wi
 
 ![opc-studio client: remote browse, attributes, monitored items and trend](docs/screenshots/client.png)
 
-> **Status: pre-alpha, version 0.1.0.dev0.** See the [roadmap](docs/ROADMAP.md) and the
+> **Status: pre-alpha, version 0.1.0.** See the [roadmap](docs/ROADMAP.md) and the
 > [changelog](CHANGELOG.md).
 
 ## Features (v0.1)

@@ -2,7 +2,13 @@
 
 ## [Unreleased]
 
-First version, in development (0.1.0).
+## [0.1.0] - 2026-12-18
+
+First release. An OPC UA server and client in one tool, operated from the browser:
+build an address space with simulated values and serve it, or connect to any OPC UA
+server to browse it, read attributes, subscribe, write and trend values. Install it with
+`pip install opc-studio` or run `ghcr.io/electrolabopen/opc-studio:0.1.0` (amd64 and
+arm64).
 
 ### Added
 - OPC UA server (asyncua) with an address space edited from the browser: folders,
@@ -24,6 +30,9 @@ First version, in development (0.1.0).
   running/stopped state and the open connections.
 - REST API and WebSocket; optional API token.
 - Spanish and English UI; light and dark themes; local time or UTC.
-- Python package (PyPI) and multi-arch image (linux/amd64, linux/arm64) on ghcr.io.
+- Python package (PyPI) and multi-arch image (linux/amd64, linux/arm64) on ghcr.io;
+  in the image the OPC UA server listens on all interfaces (`OPC_HOST=0.0.0.0`).
+- Works with asyncua 2.1 and 2.2 (`asyncua>=2.1,<3`).
 
-[Unreleased]: https://github.com/electrolabopen/opc-studio/commits/main
+[Unreleased]: https://github.com/electrolabopen/opc-studio/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/electrolabopen/opc-studio/releases/tag/v0.1.0
