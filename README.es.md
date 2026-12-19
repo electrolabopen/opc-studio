@@ -31,7 +31,7 @@ El cliente conectado al servidor local: browse, atributos, monitored items con S
 
 ![Cliente de opc-studio: browse remoto, atributos, monitored items y tendencia](docs/screenshots/client.png)
 
-> **Estado: pre-alfa, versión 0.1.0.dev0.** Ver el [roadmap](docs/ROADMAP.md) y el
+> **Estado: pre-alfa, versión 0.1.0.** Ver el [roadmap](docs/ROADMAP.md) y el
 > [changelog](CHANGELOG.md).
 
 ## Funciones (v0.1)
